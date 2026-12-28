@@ -1,0 +1,414 @@
+# What can be decided for journeys. The layout is described in the root repository, cds/docs/LAYOUT.md.
+contract = 1
+category = "journey"
+shape = "parts"
+about = "The path a person takes: steps, choices, feelings, exits."
+
+[[group]]
+id = "essence"
+about = "What makes this journey itself before any detail is filled in."
+
+[[group]]
+id = "frame"
+about = "Who takes the journey, what starts it, where it arrives, and how steps are ordered."
+
+[[group]]
+id = "movement"
+about = "How the path handles progress cues, going back, pauses, prerequisites, and exits."
+
+[[group]]
+id = "step"
+about = "What happens at one step: phase, channel, action, and response."
+
+[[group]]
+id = "choices-and-exits"
+about = "Decisions, optionality, conditions, and off-ramps at one step."
+
+[[group]]
+id = "experience"
+about = "What the actor thinks and how the step aims to leave them feeling."
+
+# --- essence ---
+
+[[field]]
+id = "character"
+group = "essence"
+about = "The few adjectives that fit how this path feels to travel, the strongest first (for example: unhurried, forgiving, brisk, gated)."
+type = "list"
+identity = true
+check = "model"
+source = ["nng-peak-end", "deceptive-patterns"]
+
+[[field]]
+id = "signature"
+group = "essence"
+about = "The one structural turn, safeguard, or peak-end moment by which you would recognise this journey among a hundred."
+type = "text"
+identity = true
+check = "person"
+source = ["nng-peak-end", "nng-disclosure"]
+
+[[field]]
+id = "never"
+group = "essence"
+about = "What this path must never do or put a person through (for example: gate before proof, drop work on back, make leaving hard); pair refusals with positive alternatives in words.md."
+type = "list"
+identity = true
+check = "model"
+source = ["deceptive-patterns", "w3c-coga"]
+
+# --- frame ---
+
+[[field]]
+id = "actor"
+group = "frame"
+about = "The person or role whose path this is, and what they bring to it (one actor per journey)."
+type = "text"
+identity = true
+check = "model"
+source = ["nng-journey", "journey-mapper", "mermaid-journey", "schema-action"]
+
+[[field]]
+id = "trigger"
+group = "frame"
+about = "What starts the journey: the need, event, or entry point (NN/g and journey-mapper scenario) that brings the actor to the first step."
+type = "text"
+identity = false
+check = "model"
+source = ["nng-journey", "journey-mapper", "scxml"]
+
+[[field]]
+id = "goal"
+group = "frame"
+about = "What the actor comes to achieve and the outcome that counts as arriving (Schema.org yield)."
+type = "text"
+identity = true
+check = "model"
+source = ["nng-journey", "journey-mapper", "govuk-scope", "schema-howto"]
+
+[[field]]
+id = "scope"
+group = "frame"
+about = "How wide the path reaches in time and touchpoints."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["nng-journey", "govuk-scope"]
+values = [
+  { id = "flow", about = "one focused task on one surface in one sitting (a user flow or funnel)" },
+  { id = "episode", about = "one continuous service experience, possibly across channels or waits" },
+  { id = "lifecycle", about = "unfolds across days, return visits, or multiple channels" },
+]
+
+[[field]]
+id = "ordering"
+group = "frame"
+about = "How strictly the steps must follow one after another (W3C Task Models enabling vs order independence); any ordered flow can still branch via choices and when."
+type = "choice"
+check = "model"
+source = ["posthog-funnels", "scxml", "w3c-task-models", "arazzo"]
+values = [
+  { id = "strict", about = "each step follows directly from the previous one with no intermediate detours" },
+  { id = "sequential", about = "steps happen in order, with pauses or side detours allowed between them" },
+  { id = "free", about = "steps can be completed in any order" },
+]
+
+# --- movement ---
+
+[[field]]
+id = "progress-cue"
+group = "movement"
+about = "How the actor sees their step position and remaining journey progress (app-wide navigation chrome belongs in cdsu)."
+type = "choice"
+open = true
+check = "model"
+source = ["w3c-coga", "zeigarnik"]
+values = [
+  { id = "none", about = "no step marker shown; feels like one continuous flow" },
+  { id = "count", about = "current step and total (for example, 2 of 4)" },
+  { id = "steps", about = "named stages shown in order" },
+  { id = "bar", about = "progress bar without named steps" },
+]
+
+[[field]]
+id = "backtracking"
+group = "movement"
+about = "Whether the actor can go back and change earlier steps."
+type = "choice"
+identity = true
+check = "person"
+source = ["w3c-coga"]
+values = [
+  { id = "free", about = "can return and edit any earlier step without losing work" },
+  { id = "confirm", about = "allowed, with a warning if later work must be redone" },
+  { id = "locked", about = "one-way once a step is submitted or passed" },
+]
+
+[[field]]
+id = "persistence"
+group = "movement"
+about = "What happens to progress when the actor leaves mid-way and returns."
+type = "choice"
+check = "person"
+source = ["w3c-coga", "scxml"]
+values = [
+  { id = "discard", about = "progress is lost on leaving" },
+  { id = "session", about = "kept while the current session stays open" },
+  { id = "saved", about = "saved across sessions so the actor can resume at the same step" },
+]
+
+[[field]]
+id = "prerequisites"
+group = "movement"
+about = "What the actor must already have or have done before step 1 (Schema.org supply; W3C Task Models preconditions); empty if open to anyone."
+type = "list"
+check = "model"
+source = ["schema-howto", "w3c-coga", "w3c-task-models", "nng-disclosure"]
+
+[[field]]
+id = "time-budget"
+group = "movement"
+about = "Expected active actor time from start to goal, excluding calendar waits (Schema.org performTime; W3C COGA 4.6.4 effort estimate)."
+type = "number"
+unit = "minutes"
+min = 0
+check = "person"
+source = ["schema-howto", "w3c-coga"]
+
+[[field]]
+id = "abandon-rule"
+group = "movement"
+about = "What happens when the actor stops or leaves before reaching the goal; use [\"quiet\"] alone when nothing follows."
+type = "choices"
+open = true
+identity = true
+check = "person"
+source = ["w3c-coga", "deceptive-patterns"]
+values = [
+  { id = "quiet", about = "nothing follows; the actor simply leaves" },
+  { id = "save-link", about = "offer a way to keep progress or pick up later" },
+  { id = "follow-up", about = "send a reminder or re-entry message; state opt-in or trigger rules in never or words.md" },
+  { id = "handoff", about = "offer a path to human help or support" },
+]
+
+# --- step (part_field) ---
+
+[[part_field]]
+id = "stage"
+group = "step"
+about = "High-level phase this step belongs to (NN/g journey phase; Mermaid section)."
+type = "choice"
+open = true
+check = "model"
+source = ["nng-journey", "journey-mapper", "mermaid-journey"]
+values = [
+  { id = "discover", about = "noticing the need or landing at the entry" },
+  { id = "evaluate", about = "weighing options, price, or fit" },
+  { id = "enter", about = "starting, signing in, or giving prerequisites" },
+  { id = "do", about = "performing the main task or choice" },
+  { id = "wait", about = "waiting on a system, person, or delivery" },
+  { id = "confirm", about = "reviewing, committing, or paying" },
+  { id = "arrive", about = "receiving the outcome or confirmation" },
+  { id = "recover", about = "handling an error, delay, or detour" },
+]
+
+[[part_field]]
+id = "channel"
+group = "step"
+about = "Where this step takes place (medium or touchpoint surface)."
+type = "choice"
+open = true
+check = "model"
+source = ["nng-journey", "nng-blueprint"]
+values = [
+  { id = "web", about = "browser page or web app" },
+  { id = "app", about = "desktop or mobile application" },
+  { id = "cli", about = "terminal or command-line interface" },
+  { id = "mail", about = "email message" },
+  { id = "chat", about = "messaging or live chat" },
+  { id = "voice", about = "phone call or spoken exchange" },
+  { id = "print", about = "paper or physical document" },
+  { id = "in-person", about = "face-to-face or physical place" },
+]
+
+[[part_field]]
+id = "user-action"
+group = "step"
+about = "What the actor does here (NN/g action / Service Blueprint customer action; journey-mapper doing)."
+type = "text"
+check = "model"
+source = ["nng-journey", "nng-blueprint", "journey-mapper", "schema-action"]
+
+[[part_field]]
+id = "system-response"
+group = "step"
+about = "What the interface, service, or contact person shows or returns in direct view, including any artifact handed over (NN/g frontstage and evidence)."
+type = "text"
+check = "model"
+source = ["nng-journey", "nng-blueprint", "journey-mapper"]
+
+# --- choices-and-exits (part_field) ---
+
+[[part_field]]
+id = "required"
+group = "choices-and-exits"
+about = "Whether the actor must complete this step once active, or may skip it (use when for conditional activation)."
+type = "choice"
+check = "model"
+source = ["w3c-coga", "nng-disclosure"]
+values = [
+  { id = "required", about = "must be completed before moving on" },
+  { id = "optional", about = "can be skipped without blocking the goal" },
+]
+
+[[part_field]]
+id = "when"
+group = "choices-and-exits"
+about = "Condition or earlier choice that activates this step; omit for unconditional steps."
+type = "text"
+check = "model"
+source = ["scxml"]
+
+[[part_field]]
+id = "choices"
+group = "choices-and-exits"
+about = "On-path options or branches offered at this step that keep the actor inside the journey (name the target part id when branching or looping, for example: self-host -> local-setup)."
+type = "list"
+check = "model"
+source = ["scxml", "w3c-task-models", "arazzo", "nng-disclosure"]
+
+[[part_field]]
+id = "exits"
+group = "choices-and-exits"
+about = "Step-specific ways to pause, detour, or leave the journey here, beyond the whole-journey backtracking, persistence, and abandon-rule defaults."
+type = "list"
+check = "model"
+source = ["scxml", "arazzo", "w3c-coga", "deceptive-patterns"]
+
+# --- experience (part_field) ---
+
+[[part_field]]
+id = "mindset"
+group = "experience"
+about = "The main question, doubt, or expectation in the actor's head that this step must answer (NN/g mindset; journey-mapper thinking)."
+type = "text"
+check = "person"
+source = ["nng-journey", "journey-mapper", "w3c-coga"]
+
+[[part_field]]
+id = "feeling"
+group = "experience"
+about = "The target emotional state this step aims to leave the actor in; pay special attention to emotional peaks and the final step (Peak-End Rule)."
+type = "choice"
+open = true
+check = "person"
+source = ["nng-journey", "journey-mapper", "nng-peak-end", "mermaid-journey"]
+values = [
+  { id = "calm", about = "unhurried, low tension, nothing presses" },
+  { id = "neutral", about = "routine, matter-of-fact, low emotion" },
+  { id = "cautious", about = "alert and deliberate before an irreversible or high-stakes choice" },
+  { id = "reassured", about = "clear feedback lowers doubt or risk" },
+  { id = "relieved", about = "tension dropped after an error, wait, or recovery" },
+  { id = "confident", about = "in control and moving smoothly" },
+  { id = "curious", about = "engaged and wanting to explore further" },
+  { id = "delighted", about = "pleasantly surprised by speed, clarity, or care" },
+]
+
+# --- sources ---
+
+[[source]]
+id = "nng-journey"
+title = "Journey Mapping 101"
+url = "https://www.nngroup.com/articles/journey-mapping-101/"
+about = "Actor, scenario and expectations, journey phases, actions, mindsets, emotions, and the boundary with user flows and service blueprints."
+
+[[source]]
+id = "nng-blueprint"
+title = "Service Blueprints: Definition"
+url = "https://www.nngroup.com/articles/service-blueprints-definition/"
+about = "Customer actions, frontstage actions, and physical or digital evidence."
+
+[[source]]
+id = "journey-mapper"
+title = "joeyvansommeren/journey-mapper"
+url = "https://github.com/joeyvansommeren/journey-mapper"
+about = "Combined NN/g customer journey map and service blueprint schema (actor, scenario, goal, stage, doing, thinking, feeling, frontstage)."
+
+[[source]]
+id = "nng-peak-end"
+title = "The Peak-End Rule: How Impressions Become Memories"
+url = "https://www.nngroup.com/articles/peak-end-rule/"
+about = "Journeys are remembered by their emotional peaks and final moments rather than step averages."
+
+[[source]]
+id = "nng-disclosure"
+title = "Progressive Disclosure"
+url = "https://www.nngroup.com/articles/progressive-disclosure/"
+about = "Deferring secondary steps and options until requested or needed so entry stays clear and error-free."
+
+[[source]]
+id = "zeigarnik"
+title = "Laws of UX: Zeigarnik Effect"
+url = "https://lawsofux.com/zeigarnik-effect/"
+about = "Clear progress indicators motivate completion of multi-step or interrupted journeys."
+
+[[source]]
+id = "deceptive-patterns"
+title = "Deceptive Patterns: Types"
+url = "https://deceptive.design/types/"
+about = "Anti-patterns that break trust in flows: sneaking, obstruction, hidden costs, forced action, nagging, and hard to cancel."
+
+[[source]]
+id = "scxml"
+title = "State Chart XML (SCXML): State Machine Notation for Control Abstraction"
+url = "https://www.w3.org/TR/scxml/"
+about = "W3C Recommendation for states, initial and final states, transitions, history, and entry and exit actions."
+
+[[source]]
+id = "w3c-task-models"
+title = "W3C MBUI: Task Models"
+url = "https://www.w3.org/TR/task-models/"
+about = "ConcurTaskTrees-based meta-model: temporal operators (enabling, choice, order independence), task types, and preconditions."
+
+[[source]]
+id = "w3c-coga"
+title = "Making Content Usable for People with Cognitive and Learning Disabilities"
+url = "https://www.w3.org/TR/coga-usable/"
+about = "W3C guidance on step orientation (4.2.4), going back (4.5.2), avoiding data loss (4.5.9), short critical paths (4.6.2), preparing for tasks (4.6.4), human help (4.8.1), and opt-in reminders (4.8.7)."
+
+[[source]]
+id = "arazzo"
+title = "OpenAPI Arazzo Specification v1.1.0"
+url = "https://spec.openapis.org/arazzo/latest.html"
+about = "Ordered steps, step dependencies (dependsOn), conditional goto/retry actions, and end actions."
+
+[[source]]
+id = "schema-howto"
+title = "Schema.org: HowTo"
+url = "https://schema.org/HowTo"
+about = "Structured sequence vocabulary: step, performTime, supply, and yield."
+
+[[source]]
+id = "schema-action"
+title = "Schema.org: Action"
+url = "https://schema.org/Action"
+about = "Action model: agent and action performed."
+
+[[source]]
+id = "govuk-scope"
+title = "GOV.UK Service Manual: Getting the scope of your transaction right"
+url = "https://www.gov.uk/service-manual/design/scoping-your-service"
+about = "Scoping a transaction to one user-recognisable task inside a wider journey toward a bigger goal, merging user-perceived subtasks, and keeping non-integral guidance outside."
+
+[[source]]
+id = "mermaid-journey"
+title = "Mermaid: User Journey Diagram"
+url = "https://mermaid.js.org/syntax/userJourney.html"
+about = "Text notation for user journeys: title, sections, tasks, 1-5 satisfaction scores, and actors."
+
+[[source]]
+id = "posthog-funnels"
+title = "PostHog Docs: Funnels"
+url = "https://posthog.com/docs/product-analytics/funnels"
+about = "Ordered funnel steps and step ordering modes (strict, sequential, any order)."

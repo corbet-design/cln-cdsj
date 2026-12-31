@@ -10,7 +10,7 @@ It stops at the border of its neighbours:
 - How a single page is laid out is pages (`cdsp`); public reference pages are web (`cdsw`).
 - How a single work (an article, video, or deck) is divided is outlines (`cdso`).
 - What narrative is told is stories (`cdss`); how words are phrased is tone (`cdst`).
-- One generated funnel for a request belongs to a funnel generator.
+- One generated funnel for a request belongs to a funnel generator (`cgsj`).
 
 ## 2. Where to start: essence and the first five
 
@@ -58,7 +58,7 @@ Mixing turns two or three journey entries into a new entry in `cdse` (recorded i
 
 ## 7. Invented sample
 
-The block below is an invented `sample` for reference only; never add folders under `entries/` or `shared/` without an approved review.
+The block below is an invented `sample` for reference only; never add folders under `entries/` or `shared/` without the project owner.
 
 ```toml
 # Invented sample: entry.toml

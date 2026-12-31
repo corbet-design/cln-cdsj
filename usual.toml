@@ -1,0 +1,18 @@
+# What counts when no entry, no style and no word sets a field. An entry changes any of it.
+contract = 1
+
+[journey]
+scope = "flow"
+ordering = "sequential"
+progress-cue = "count"
+backtracking = "free"
+persistence = "session"
+abandon-rule = ["quiet"]
+
+# What journeys want of other categories, instead of what is usual there.
+[page]
+header-place = "full-width"
+header-content = ["document-title", "author", "date"]
+footer-place = "full-width"
+footer-content = ["copyright"]
+paragraph-gap = 1
